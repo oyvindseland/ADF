@@ -1,0 +1,166 @@
+user: '<user name>'
+nick: '<ensemble nickname>'
+
+# Configure any number of ensemble members. Keep case_names and all per-member
+# diag_cam_climo lists aligned by position. Add/remove an item in each list for
+# every member. Each member has its own history, time-series, and climo paths.
+ensemble_average:
+    enabled: true
+    case_names:
+        - '<case name 1>'
+        - '<case name 2>'
+        # Add as many member names as needed.
+    name: ensemble_mean
+    nickname: ${nick}
+    start_year: <shared start year>
+    end_year: <shared end year>
+
+diag_basic_info:
+    compare_obs: true
+    global_mean_ts_full_range: true
+    obs_source: "ERA5_1deg"
+    create_html: true
+    bandpass_var: Z500
+    defaults_overlay_file: adf_variable_defaults_noresm.yaml
+    obs_data_loc: /nird/datalake/NS16000B/ADF-obs
+    cam_regrid_loc: /scratch/${user}/noresm3/${diag_cam_climo.cam_case_name}/atm/proc/tseries/regrid
+    cam_overwrite_regrid: true
+    cam_se_grid: ne16
+    cam_se_weight_file_ne16: /nird/datalake/NS9560K/diagnostics/land_xesmf_diag_data/map_ne16pg3_to_1.9x2.5_nomask_scripgrids_c250425.nc
+    cam_se_weight_file_ne30: /nird/datalake/NS9560K/diagnostics/land_xesmf_diag_data/map_ne30pg3_to_1x1d_aave.nc
+    cam_diag_plot_loc: /nird/datalake/NS9560K/www/diagnostics/noresm/${user}/${ensemble_average.name}/ADF
+    plot_press_levels: [200,500,850]
+    central_longitude: 180
+    num_procs: 8
+    redo_plot: true
+
+# Example shows two entries only for brevity; member count is unrestricted.
+# Add one matching entry to every per-case list for each additional case.
+diag_cam_climo:
+    hist_str: [cam.h0a, cam.h0a]
+    calc_cam_climo: [true, true]
+    cam_overwrite_climo: [false, false]
+    cam_case_name: ['<case name 1>', '<case name 2>']
+    cam_hist_loc:
+        - /path/to/case_1/atm/hist
+        - /path/to/case_2/atm/hist
+    cam_climo_loc:
+        - /path/to/case_1/atm/proc/climo
+        - /path/to/case_2/atm/proc/climo
+    start_year: [<shared start year>, <shared start year>]
+    end_year: [<shared end year>, <shared end year>]
+    cam_ts_done: [false, false]
+    cam_ts_save: [true, true]
+    cam_overwrite_ts: [false, false]
+    cam_ts_loc:
+        - /path/to/case_1/atm/proc/tseries
+        - /path/to/case_2/atm/proc/tseries
+    tem_hist_str: [cam.h4, cam.h4]
+    cam_tem_loc:
+        - /path/to/case_1/tem
+        - /path/to/case_2/tem
+    overwrite_tem: [false, false]
+    bandpass_hist_str: [cam.h1a, cam.h1a]
+
+# don't run cvdp
+diag_cvdp_info:
+    cvdp_run: false
+
+# don't run mdtf
+diag_mdtf_info:
+    mdtf_run: false
+
+time_averaging_scripts:
+    - create_climo_files
+    - average_ensemble
+
+regridding_scripts:
+    - regrid_and_vert_interp
+
+analysis_scripts:
+    - amwg_table
+    - bandpass_filter
+
+plotting_scripts:
+    - global_mean_timeseries
+    - global_latlon_map
+    - zonal_mean
+    - meridional_mean
+    - cam_taylor_diagram
+    - bandpass_map
+
+diag_var_list:
+    - AODVIS
+    - mmr_BC
+    - mmr_DUST
+    - mmr_OM
+    - mmr_SALT
+    - mmr_SULFATE
+    - cb_SULFATE
+    - cb_isoprene
+    - cb_monoterp
+    - cb_DUST
+    - cb_DMS
+    - cb_BC
+    - cb_OM
+    - cb_H2O2
+    - cb_H2SO4
+    - cb_SALT
+    - cb_SO2
+    - SFmonoterp
+    - SFisoprene
+    - SFSS
+    - SFSO4
+    - SFSO2_net
+    - SFOM
+    - SFBC
+    - SFDMS
+    - SFH2O2
+    - SFH2SO4
+    - CLDHGH
+    - CLDICE
+    - CLDLIQ
+    - CLDLOW
+    - CLDMED
+    - CLDTOT
+    - CLOUD
+    - RESTOM
+    - ALBEDOSURF
+    - TOTCF
+    - FLNS
+    - FLNSC
+    - FLNT
+    - FLNTC
+    - FLUS
+    - FLDS
+    - FSDS
+    - FSDSC
+    - FSNS
+    - FSNT
+    - FSNTC
+    - FSUS
+    - LHFLX
+    - LWCF
+    - PBLH
+    - PRECT
+    - PS
+    - PSL
+    - QFLX
+    - RELHUM
+    - SHFLX
+    - SWCF
+    - T
+    - TAUX
+    - TAUY
+    - TGCLDIWP
+    - TGCLDLWP
+    - TMQ
+    - TREFHT
+    - TS
+    - U
+    - U10
+    - ICEFRAC
+    - OCNFRAC
+    - LANDFRAC
+    - ALBEDO
+    - ALBEDOC
