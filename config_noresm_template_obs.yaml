@@ -2,6 +2,18 @@ user: '<user name>'
 case: '<case name>'
 nick: '<case nickname>'
 
+# Optional equal-weight mean across multiple distinct experiment cases.
+# Configure each experiment in diag_cam_climo as a normal ADF test case.
+# The ensemble result has one name and one display nickname; member cases keep
+# their own case names and can use the default case-name nicknames.
+ensemble_average:
+    enabled: false
+    case_names: []                 # e.g. [experiment_a, experiment_b]
+    name: ensemble_mean
+    nickname: '<ensemble nickname>'
+    start_year: <start year>
+    end_year: <end year>
+
 # basic diagnostic info
 diag_basic_info:
     compare_obs: true
@@ -23,6 +35,7 @@ diag_basic_info:
     redo_plot: true
 
 # info for target diagnostic case
+# Use lists of distinct case names and case-specific settings for multiple cases.
 diag_cam_climo:
     hist_str: cam.h0a
     calc_cam_climo: true
@@ -53,6 +66,7 @@ diag_mdtf_info:
 # any of the scripts in scripts/averaging without the .py extension
 time_averaging_scripts:
     - create_climo_files
+    - average_ensemble             # no-op unless ensemble_average.enabled is true
 
 # any of the scripts in scripts/regridding without the .py extension
 regridding_scripts:

@@ -1,0 +1,5 @@
+# Equal-weight ensemble climatologies
+
+`config_noresm_template_obs.yaml` includes an optional `ensemble_average` section. To enable it, configure the selected experiment names in `case_names`, set one output `name` and `nickname`, and supply a shared start/end year. Configure every member as a normal test case under `diag_cam_climo`, using distinct `cam_case_name` values and matching year ranges. ADF will create each member's time-series files and normal climatology first; then `average_ensemble` reads those time series and writes monthly ensemble-mean climatologies beneath the first selected case's climatology directory, in `ensemble_average/<name>/`.
+
+The ensemble script gives each experiment equal weight, requires exact time-coordinate and non-time-coordinate matches (including grid coordinates), and uses `skipna=False` so missing values are not averaged from a subset of experiments. If a variable is absent from any member, it warns and skips that variable only. The output files are standalone products; existing plotting scripts do not automatically add the ensemble mean as a plotted case.
