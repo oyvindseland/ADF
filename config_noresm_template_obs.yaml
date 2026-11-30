@@ -3,9 +3,8 @@ case: '<case name>'
 nick: '<case nickname>'
 
 # Optional equal-weight mean across multiple distinct experiment cases.
-# Configure each experiment in diag_cam_climo as a normal ADF test case.
-# The ensemble result has one name and one display nickname; member cases keep
-# their own case names and can use the default case-name nicknames.
+# Dollar-prefixed values such as ${case}, ${nick}, and ${user} are retained and
+# expanded normally by ADF's existing YAML reference mechanism.
 ensemble_average:
     enabled: false
     case_names: []                 # e.g. [experiment_a, experiment_b]
@@ -34,8 +33,8 @@ diag_basic_info:
     num_procs: 8
     redo_plot: true
 
-# info for target diagnostic case
-# Use lists of distinct case names and case-specific settings for multiple cases.
+# Target diagnostic cases. Each ensemble member has a distinct name and paths.
+# Keep the existing ${...} substitutions in every per-member path as needed.
 diag_cam_climo:
     hist_str: cam.h0a
     calc_cam_climo: true
@@ -54,6 +53,35 @@ diag_cam_climo:
     cam_tem_loc: /scratch/${user}/noresm3/ADF/${diag_cam_climo.cam_case_name}/tem/
     overwrite_tem: false
     bandpass_hist_str: cam.h1a   # NEW: daily stream containing Z500
+
+# For multiple ensemble members, use one entry per cam_case_name. These example
+# entries show that every member must keep its own case name and file paths.
+# The strings beginning with $ remain valid through ADF's YAML expansion.
+# diag_cam_climo:
+#     hist_str: [cam.h0a, cam.h0a]
+#     calc_cam_climo: [true, true]
+#     cam_overwrite_climo: [false, false]
+#     cam_case_name: [experiment_a, experiment_b]
+#     cam_hist_loc:
+#         - /data/${case}/experiment_a/atm/hist
+#         - /archive/${case}/experiment_b/atm/hist
+#     cam_climo_loc:
+#         - /scratch/${user}/ADF/experiment_a/atm/proc/climo
+#         - /work/${user}/ADF/experiment_b/atm/proc/climo
+#     start_year: [1980, 1980]
+#     end_year: [2000, 2000]
+#     cam_ts_done: [false, false]
+#     cam_ts_save: [true, true]
+#     cam_overwrite_ts: [false, false]
+#     cam_ts_loc:
+#         - /scratch/${user}/ADF/experiment_a/atm/proc/tseries
+#         - /work/${user}/ADF/experiment_b/atm/proc/tseries
+#     tem_hist_str: [cam.h4, cam.h4]
+#     cam_tem_loc:
+#         - /scratch/${user}/ADF/experiment_a/tem
+#         - /work/${user}/ADF/experiment_b/tem
+#     overwrite_tem: [false, false]
+#     bandpass_hist_str: [cam.h1a, cam.h1a]
 
 # don't run cvdp
 diag_cvdp_info:
@@ -151,7 +179,6 @@ diag_var_list:
     - FSDSC
     - FSNS
     - FSNT
-    - FSNTC
     - FSUS
     - LHFLX
     - LWCF

@@ -2,11 +2,10 @@
 """Create equal-weight ensemble-mean climatologies from configured CAM cases.
 
 Each configured experiment is processed independently by ADF's normal time-series
-creation step. This script then checks that the selected cases have identical
-monthly timestamps and grid coordinates, averages the raw time series with equal
-case weights, and computes monthly climatologies over the requested year range.
-Variables missing from any selected case are skipped without blocking other
-variables.
+creation step. Its time-series location is obtained from the case-specific
+``cam_ts_loc`` configuration. The script checks exact timestamps and grid
+coordinates, averages cases with equal weight, and computes monthly climatologies
+for the configured period. A variable absent from any member is skipped alone.
 """
 
 from pathlib import Path
@@ -24,7 +23,18 @@ def _get_case_streams(adf, case_index):
 
 
 def _open_case_variable(adf, case_name, variable, hist_stream):
-    """Open the configured time-series files for a case/variable/stream."""
+    """Open a variable using this member's configured time-series location."""
+    case_names = adf.get_cam_info("cam_case_name", required=True)
+    ts_locations = adf.get_cam_info("cam_ts_loc", required=True)
+    case_index = case_names.index(case_name)
+    ts_location = Path(ts_locations[case_index])
+    if not ts_location.is_dir():
+        warnings.warn(
+            f"{variable}: time-series directory for experiment '{case_name}' "
+            f"does not exist: {ts_location}"
+        )
+        return None
+
     files = adf.data.get_timeseries_file(
         case_name, variable, hist_str=hist_stream
     )
@@ -42,7 +52,6 @@ def _same_dates_and_grid(reference, candidate, variable):
         warnings.warn(f"{variable}: experiment dates differ; skipping variable")
         return False
 
-    # Compare every non-time coordinate, including latitude/longitude and bounds.
     ref_coords = {name for name in reference.coords if name != "time"}
     candidate_coords = {name for name in candidate.coords if name != "time"}
     if ref_coords != candidate_coords:
@@ -64,6 +73,7 @@ def average_ensemble(adf):
         return
 
     case_names = adf.get_cam_info("cam_case_name", required=True)
+    ts_locations = adf.get_cam_info("cam_ts_loc", required=True)
     selected = config.get("case_names") or []
     if len(selected) < 2:
         raise ValueError("ensemble_average.case_names must list at least two cases")
@@ -72,6 +82,13 @@ def average_ensemble(adf):
     unknown = sorted(set(selected) - set(case_names))
     if unknown:
         raise ValueError(f"Unknown ensemble cases: {', '.join(unknown)}")
+
+    for case_name in selected:
+        case_index = case_names.index(case_name)
+        if case_index >= len(ts_locations) or not ts_locations[case_index]:
+            raise ValueError(
+                f"No cam_ts_loc is configured for ensemble experiment '{case_name}'"
+            )
 
     start_year = config.get("start_year")
     end_year = config.get("end_year")
@@ -110,7 +127,7 @@ def average_ensemble(adf):
                 for dataset in datasets:
                     dataset.close()
                 warnings.warn(
-                    f"{variable}: absent from experiment '{missing_case}'; skipping this variable"
+                    f"{variable}: unavailable for experiment '{missing_case}'; skipping this variable"
                 )
                 continue
 
@@ -123,7 +140,6 @@ def average_ensemble(adf):
                 if not valid:
                     continue
 
-                # Explicitly prevent xarray from silently aligning mismatched data.
                 arrays = [dataset[variable] for dataset in datasets]
                 aligned = xr.align(*arrays, join="exact", copy=False)
                 combined = xr.concat(aligned, dim="experiment").mean(
